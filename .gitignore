@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+# Raw captures can be large; commit only a few sample images if needed
+images/
