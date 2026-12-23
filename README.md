@@ -2,7 +2,9 @@
 
 Camera calibration with a planar checkerboard using OpenCV: capture images, estimate the camera's intrinsic parameters and lens distortion, check the quality with reprojection error, and remove distortion from images or a live stream.
 
-This is the first building block of a larger plan: **calibrating a thermal camera and an RGB camera together** (intrinsic + extrinsic) so their images can be fused for victim detection in search-and-rescue robotics.
+> **Status: work in progress.** The pipeline has been validated on synthetic images; real-camera results are being collected.
+
+This is the first building block of my research proposal, *Thermal–Depth Sensor Fusion for Breathing-Based Victim Detection and Localization on Mobile Search-and-Rescue Robots*: **calibrating a radiometric thermal camera and an RGB-D camera together** (intrinsic, extrinsic and temporal) so that breathing cues from both sensors can be fused and each detected person can be localized in 3D.
 
 ## What it does
 
@@ -89,12 +91,30 @@ _To be added: camera model, number of images, RMS error, K, distortion coefficie
 
 ## Roadmap
 
+The roadmap follows Section 4.1 (Calibration and synchronization) of the research proposal.
+
+**Stage 1 – RGB camera intrinsics (this repository)**
+
+- [x] Checkerboard capture, sub-pixel corner detection and intrinsic calibration (Zhang's method)
+- [x] Reprojection-error analysis with outlier flagging; undistortion
+- [x] Validation on synthetic images with a known camera
 - [ ] Real-camera results and before/after images
 - [ ] Repeatability test (several independent calibrations)
-- [ ] Thermal camera intrinsic calibration with a heated / high-emissivity-contrast target
-- [ ] Thermal–RGB extrinsic calibration (`cv2.stereoCalibrate`) and image registration
-- [ ] Hardware time synchronization between cameras
-- [ ] ROS 2 node publishing `camera_info`
+
+**Stage 2 – Thermal camera**
+
+- [ ] Thermal intrinsic calibration; compare a heated checkerboard with a two-material target (low-emissivity aluminium squares on a high-emissivity backing)
+
+**Stage 3 – Thermal ↔ RGB-D**
+
+- [ ] Extrinsic calibration between the thermal camera and the RGB-D colour/depth frame
+- [ ] Depth-based registration: back-project each depth pixel to 3D and project it into the thermal image, so thermal values are assigned correctly at any distance
+- [ ] Time synchronization (hardware or software timestamps) and timing-offset measurement (ms)
+- [ ] Cross-modal alignment error on test targets at 1–5 m
+
+**Stage 4 – Robot integration**
+
+- [ ] ROS 2 node publishing calibrated, synchronized thermal and RGB-D streams (`camera_info`, aligned images)
 
 ## References
 
