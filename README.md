@@ -2,9 +2,9 @@
 
 Camera calibration with a planar checkerboard using OpenCV: capture images, estimate the camera's intrinsic parameters and lens distortion, check the quality with reprojection error, and remove distortion from images or a live stream.
 
-> **Status: work in progress.** The pipeline has been validated on synthetic images; real-camera results are being collected.
+**Status: work in progress.** 
 
-This is the first building block of my research proposal, *Thermal–Depth Sensor Fusion for Breathing-Based Victim Detection and Localization on Mobile Search-and-Rescue Robots*: **calibrating a radiometric thermal camera and an RGB-D camera together** (intrinsic, extrinsic and temporal) so that breathing cues from both sensors can be fused and each detected person can be localized in 3D.
+This is the first building block of my research proposal, *Thermal Depth Sensor Fusion for Breathing-Based Victim Detection and Localization on Mobile Search-and-Rescue Robots*: **calibrating a radiometric thermal camera and an RGB-D camera together** (intrinsic, extrinsic and temporal) so that breathing cues from both sensors can be fused and each detected person can be localized in 3D.
 
 ## What it does
 
@@ -40,20 +40,6 @@ python undistort.py --calib results/calibration.yaml --camera 0      # live
 
 `--cols` / `--rows` are the number of **inner corners**, not squares.
 
-## The model in brief
-
-A 3D point on the board is projected to pixel coordinates with the pinhole model:
-
-```
-s · [u, v, 1]^T = K · [R | t] · [X, Y, Z, 1]^T
-
-K = | fx   0  cx |
-    |  0  fy  cy |
-    |  0   0   1 |
-```
-
-Lens distortion is modelled with radial (k1, k2, k3) and tangential (p1, p2) coefficients. Because the board is planar (Z = 0) and its geometry is known, each image gives a homography; with enough views at different orientations, `cv2.calibrateCamera` (Zhang's method + Levenberg–Marquardt refinement) recovers K, the distortion coefficients, and one pose (R, t) per image.
-
 ## Calibration procedure (tips that matter)
 
 1. **Board flat and rigid.** Any bending violates the planar assumption.
@@ -85,10 +71,6 @@ Lens distortion is modelled with radial (k1, k2, k3) and tangential (p1, p2) coe
 
 The pipeline was checked on synthetic images rendered with a known camera (fx = fy = 900, cx = 640, cy = 360, k1 = −0.25, k2 = 0.08). The estimate recovered fx ≈ 900.4, cx ≈ 639.8, cy ≈ 360.1, k1 ≈ −0.250 with RMS ≈ 0.05 px.
 
-## Results (real camera)
-
-_To be added: camera model, number of images, RMS error, K, distortion coefficients, before/after image._
-
 ## Roadmap
 
 The roadmap follows Section 4.1 (Calibration and synchronization) of the research proposal.
@@ -116,7 +98,3 @@ The roadmap follows Section 4.1 (Calibration and synchronization) of the researc
 
 - [ ] ROS 2 node publishing calibrated, synchronized thermal and RGB-D streams (`camera_info`, aligned images)
 
-## References
-
-- Z. Zhang, "A flexible new technique for camera calibration," *IEEE TPAMI*, 22(11), 2000.
-- OpenCV documentation: Camera Calibration tutorial (`calib3d` module).
